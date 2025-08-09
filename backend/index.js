@@ -1,4 +1,3 @@
-// server.js
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
@@ -7,7 +6,23 @@ const Study = require("./models/Study");
 
 dotenv.config();
 const app = express();
-app.use(cors());
+
+const allowedOrigins = [
+  "https://study-app-frontend-one.vercel.app",
+  "http://localhost:3000"
+];
+
+app.use(cors({
+  origin: function(origin, callback){
+    if(!origin) return callback(null, true); // allow non-browser requests like Postman
+    if(allowedOrigins.indexOf(origin) === -1){
+      const msg = `The CORS policy for this site does not allow access from the specified Origin: ${origin}`;
+      return callback(new Error(msg), false);
+    }
+    return callback(null, true);
+  }
+}));
+
 app.use(express.json());
 
 const PORT = process.env.PORT || 5000;
